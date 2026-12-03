@@ -75,6 +75,7 @@ class Measure(Step):
 
 
 class CsvArgs(Model):
+    source_name: Annotated[str, StringConstraints(min_length=1, max_length=255)] | None = None
     file: Annotated[str, StringConstraints(min_length=1, max_length=240)]
     column: Annotated[str, StringConstraints(min_length=1, max_length=120)]
     unit: Unit

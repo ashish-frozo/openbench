@@ -9,6 +9,12 @@
 
 Open **Edit workflow** to show the step palette. It can build a workflow from scratch. Use the insertion buttons between steps, drag with a pointer or move steps with the labelled arrow buttons. References must point to earlier enabled steps. The flow view shows the same sequence with its referenced inputs.
 
+## Check your own CSV
+
+Choose **Use my CSV** on the Projects screen. Select a file, preview its rows, and choose the numeric column and measurement unit. Enter the lower and upper limits for the **average**, then create the measurement and run it.
+
+For example, a column named `chamber_c` with readings of 20, 22, and 24 averages 22 °C and passes an inclusive 18–26 °C range. The result identifies the recorded file and column. Use **Change CSV** under **Measurement setup** to select the next recording. The previous result keeps its original source until you run again.
+
 ## Build an operator panel
 
 Choose **Customize panel** in the Run view, then **Add display**. Bind each display to a measurement or bind a number control to a workflow parameter. A parameter control sets the value for the next run. Use the arrows and **Full row** to arrange the displays. Select **Finish layout** to operate the panel. Layouts are saved per project in the current browser.

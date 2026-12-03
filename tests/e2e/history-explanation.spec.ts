@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test'
+
+test('compares a changed threshold before showing technical evidence', async ({page}) => {
+  await page.goto('/')
+  await page.getByRole('button', {name: 'Start with example'}).click()
+  const upper = page.getByLabel('Upper limit (V)', {exact: true})
+  const run = page.getByRole('button', {name: 'Run Simulation'})
+  await upper.fill('3.25')
+  await run.click()
+  await expect(page.getByText('FAIL', {exact: true}).first()).toBeVisible()
+  await upper.fill('3.4')
+  await run.click()
+  await expect(page.getByText('PASS', {exact: true}).first()).toBeVisible()
+  await page.getByRole('button', {name: 'History', exact: true}).click()
+  await page.getByRole('button', {name: 'Compare last two runs'}).click()
+  await expect(page.getByText(/checked value stayed at 3.3 V.*upper limit increased from 3.25 V to 3.4 V.*FAIL to PASS/)).toBeVisible()
+  const details = page.locator('details').filter({has: page.locator('summary', {hasText: 'Technical details'})})
+  await expect(details.locator('table')).toBeHidden()
+  await details.locator('summary').click()
+  await expect(details.locator('tbody tr').first().getByRole('rowheader')).toHaveText('limits')
+})

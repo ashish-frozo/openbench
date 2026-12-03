@@ -1,3 +1,4 @@
+import { CsvMeasurement } from './data'
 import { WorkflowChanges } from './workflow-changes'
 import { ProcedureLibrary } from './procedure-library'
 import { captureBlock, insertBlock } from './blocks'
@@ -50,6 +51,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [help, setHelp] = useState(false)
   const [theme, setTheme] = useState(() => localStorage.getItem('openbench-theme') ?? 'system')
+  const [csvSetup, setCsvSetup] = useState(false)
   const [importFile, setImportFile] = useState<File>()
   const file = useRef<HTMLInputElement>(null)
   const drag = useRef<number | null>(null)
@@ -58,8 +60,13 @@ function App() {
   const guided = view === 'Run' || view === 'History'
   const projectId = project?.id
   const currentStep = workflow?.steps[selected]
-  const usesCsv = run?.workflow.steps.some(step => step.type === 'import_csv' && step.enabled !== false)
-    || workflow?.steps.some(step => step.type === 'import_csv' && step.enabled !== false)
+  const displayedWorkflow = view === 'Run' && run ? run.workflow : workflow
+  const activeSources = displayedWorkflow?.steps.filter(step => step.enabled !== false) ?? []
+  const usesCsv = activeSources.some(step => step.type === 'import_csv')
+  const mixed = usesCsv && activeSources.some(step => step.type === 'measure')
+  const replayDraft = workflow?.steps.some(step => step.type === 'import_csv' && step.enabled !== false)
+    && !workflow.steps.some(step => step.type === 'measure' && step.enabled !== false)
+
 
   const showError = useCallback((error: unknown) => {
     if (error instanceof ApiError) setIssues(error.issues)
@@ -74,6 +81,7 @@ function App() {
 
   const openProject = useCallback(async (next: Project) => {
     setProject(next)
+    setCsvSetup(false)
     setCompareRun(false)
     setWorkflow(next.workflow)
     setPast([])
@@ -323,7 +331,7 @@ function App() {
     ? <button className="stop" disabled={busy} onClick={() => void action(() => api(`/runs/${activeId}/cancel`, {}))}>
       <span aria-hidden="true">■</span> Stop</button>
     : <button className="primary" disabled={busy || validationPending || !workflow.steps.length || !!issues.length} onClick={() => startRun()}>
-      <span aria-hidden="true">▶</span> Run Simulation</button>)
+      <span aria-hidden="true">▶</span> {replayDraft && guided ? 'Run CSV replay' : 'Run Simulation'}</button>)
   const openView = (next: View) => {
     setView(next)
     setEvidenceStep(undefined)
@@ -379,7 +387,7 @@ function App() {
     {activeId && run && <DebugPause run={run} events={events} onError={showError} />}
 
     <div className="modebar"><span aria-hidden="true">◉</span> {usesCsv
-      ? 'Simulation — includes local CSV evidence, no physical device'
+      ? mixed ? 'Simulation and CSV replay · local data' : 'CSV replay · local data'
       : 'Simulation — synthetic readings, no physical device'}
       {project && !guided && <span className="local-label">Local workspace</span>}</div>
     {(message || help || importFile) && <div className="messages">
@@ -404,16 +412,19 @@ function App() {
       onChange={event => {setImportFile(event.target.files?.[0]); event.target.value = ''}} />
     {!project || !workflow ? <main className="welcome" id="main" tabIndex={-1}>
       <div className="welcome-heading">
-        <h1>Start a measurement</h1><p>Run an example with simulated readings or open your own workflow.</p>
+        <h1>Start a measurement</h1><p>Run an example, check a numeric column from your CSV, or open a saved workflow.</p>
         <div className="featured-example">
           <span className="template-icon" aria-hidden="true">∿</span>
           <div><h2>Voltage stability</h2><p>Collect five readings and check the average against a voltage range.</p>
             <div className="example-path" aria-hidden="true"><b>Meter</b> → <b>Average</b> → <b>Pass limits</b></div></div>
           <button className="primary" disabled={busy || !templates.length} onClick={() => create('voltage-stability')}>Start with example</button>
         </div>
-        <div className="inline"><button disabled={busy || loading} onClick={() => create()}>Blank workflow</button>
+        <div className="inline"><button disabled={busy || loading} aria-expanded={csvSetup} onClick={() => setCsvSetup(!csvSetup)}>Use my CSV</button>
+          <button disabled={busy || loading} onClick={() => create()}>Blank workflow</button>
           <button disabled={busy || loading} onClick={() => file.current?.click()}>Import project</button></div>
       </div>
+      {csvSetup && <CsvMeasurement busy={busy} cancel={() => setCsvSetup(false)}
+        create={draft => void action(async () => openProject(await api<Project>('/projects', {workflow: draft})))} />}
       {loading && <p role="status">Loading workspace…</p>}
       {!!templates.length && <details className="more-templates"><summary>More examples</summary>{templateCards}</details>}
       {!!projects.length && <section><h2>Recent projects</h2><div className="recent">
@@ -424,7 +435,8 @@ function App() {
       <div className="guided-heading">
         <div><button className="subtle back-projects" onClick={goToProjects}>← Projects</button>
           <h1>{workflow.name}</h1>
-          {view === 'Run' && workflow.description && <p className="muted">{workflow.description}</p>}
+          {view === 'Run' && workflow.description && !workflow.steps.some(step => step.enabled !== false && step.type === 'import_csv') &&
+            <p className="muted">{workflow.description}</p>}
         </div>
         <div className="guided-controls">{runControl}
           {dirty && <span className="small">Unsaved changes</span>}</div>
@@ -432,7 +444,7 @@ function App() {
       {view === 'History' ? <div className="guided-history">
         <History key={project.id} rows={history} projectId={project.id} currentRun={run}
           onOpen={id => {openRun(id, project.id); setView('Run')}} showError={showError} />
-      </div> : <GuidedRun projectId={project.id} workflow={workflow} run={run} events={events} update={update} edit={() => {setFormat('Flow'); openView('Workflow')}} />}
+      </div> : <GuidedRun key={project.id} projectId={project.id} workflow={workflow} run={run} events={events} update={update} edit={() => {setFormat('Flow'); openView('Workflow')}} />}
     </main> : <div className={inlineBlocks ? "workbench block-workbench" : "workbench"}>
       <aside className="sidebar" aria-label="Project and steps">
         <div className="sidebar-block"><h2>Workspace</h2>

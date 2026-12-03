@@ -9,6 +9,7 @@ import os
 import re
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -87,6 +88,16 @@ def junit(run):
     return ET.tostring(suite, encoding="utf-8", xml_declaration=True)
 
 
+def csv_source_lines(run):
+    counts = Counter(sample["step_id"] for sample in run["samples"])
+    for step in run["workflow"]["steps"]:
+        if step["type"] == "import_csv" and counts[step["id"]]:
+            args = step["args"]
+            name = args.get("source_name") or args["file"]
+            count = counts[step["id"]]
+            yield f"CSV replay · {name} · {args['column']} · {count} {'reading' if count == 1 else 'readings'}"
+
+
 def html_report(run):
     def esc(value):
         return html.escape("" if value is None else str(value))
@@ -146,7 +157,7 @@ code{{overflow-wrap:anywhere}}svg{{display:block;max-width:45rem;width:100%}}fig
 @media print{{body{{background:white;color:black}}}}
 </style>
 <h1>{esc(title)}</h1><p>{esc(run["mode_label"])}</p>
-<h2>{esc(run["verdict"])}</h2><p>{esc(run.get("message"))}</p>
+<h2>{esc(run["verdict"])}</h2>{"".join(f"<p>{esc(line)}</p>" for line in csv_source_lines(run))}<p>{esc(run.get("message"))}</p>
 <dl><dt>Run</dt><dd><code>{esc(run["id"])}</code></dd>
 <dt>Workflow revision</dt><dd><code>{esc(run["workflow_sha256"])}</code></dd>
 <dt>Fixtures</dt><dd><code>{esc(run["fixture_hashes"])}</code></dd>
@@ -181,6 +192,8 @@ def word_report(run):
 
     paragraph(body, run.get("report_title") or run["workflow"]["name"], bold=True)
     paragraph(body, f"{run['verdict']} · {run['mode_label']}")
+    for line in csv_source_lines(run):
+        paragraph(body, line)
     paragraph(body, f"Run {run['id']}")
     paragraph(body, f"Workflow revision {run['workflow_sha256']}")
     if run.get("message"):

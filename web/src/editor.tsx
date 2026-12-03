@@ -80,9 +80,9 @@ export function StepInspector({inline, projectId, step, index, workflow, issues,
       </div>}
     </>; break
     case 'import_csv': options = <>
-      <CsvPicker key={step.id} projectId={projectId} bind={(file, column) => modify({file, column})} />
+      <CsvPicker key={step.id} projectId={projectId} bind={(file, column, source_name) => modify({file, column, source_name})} />
       <Field label="Project CSV file"><input placeholder="temperature.csv" value={step.args.file}
-        onChange={event => modify({file: event.target.value})} /></Field>
+        onChange={event => modify({file: event.target.value, source_name: undefined})} /></Field>
       <Field label="Column"><input value={step.args.column} onChange={event => modify({column: event.target.value})} /></Field>
       {unitSelect(step.args.unit, unit => modify({unit}))}
     </>; break

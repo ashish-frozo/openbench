@@ -337,8 +337,12 @@ def create_app(workspace, port=8765):
         return body
 
     @app.post("/api/projects/{project_id}/data/csv", status_code=201)
-    async def import_csv(project_id: RunId, request: Request):
+    async def import_project_csv(project_id: RunId, request: Request):
         await asyncio.to_thread(store.project, project_id)
+        return await import_csv(request)
+
+    @app.post("/api/data/csv", status_code=201)
+    async def import_csv(request: Request):
         if request.headers.get("content-type") != "text/csv":
             return error(415, "BAD_SAMPLE", "Select a UTF-8 CSV file.")
         if not request.headers.get("content-length"):

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, text } from './model'
 import type { Comparison, Run, RunEvent, RunRow, Sample, Verdict } from './model'
 import { Field } from './editor'
@@ -114,6 +114,48 @@ export function RunConsole({run, events, onInspect}: {
   </section>
 }
 
+type ComparedStep = Comparison['steps'][number]
+type ComparedLimit = {lower: number; upper: number; inclusive: boolean}
+
+function asLimit(value: unknown): ComparedLimit | undefined {
+  if (typeof value === 'object' && value !== null && 'lower' in value && typeof value.lower === 'number'
+    && 'upper' in value && typeof value.upper === 'number' && 'inclusive' in value && typeof value.inclusive === 'boolean') {
+    return {lower: value.lower, upper: value.upper, inclusive: value.inclusive}
+  }
+}
+
+function checkSummary(row: ComparedStep): string {
+  const before = asLimit(row.baseline_limit)
+  const after = asLimit(row.candidate_limit)
+  const format = (value: number) => [String(value), row.unit].filter(Boolean).join(' ')
+  const facts: string[] = []
+  if (typeof row.baseline === 'number' && typeof row.candidate === 'number') {
+    facts.push(row.baseline === row.candidate
+      ? `The checked value stayed at ${format(row.baseline)}.`
+      : `The checked value changed from ${format(row.baseline)} to ${format(row.candidate)}.`)
+  }
+  if (before && after) {
+    for (const bound of ['lower', 'upper'] as const) {
+      if (before[bound] !== after[bound]) facts.push(
+        `The ${bound} limit ${after[bound] > before[bound] ? 'increased' : 'decreased'} from ${format(before[bound])} to ${format(after[bound])}.`)
+    }
+    if (before.inclusive !== after.inclusive) facts.push(after.inclusive
+      ? 'Values on the limits now pass.' : 'Values on the limits now fail.')
+  }
+  if (row.baseline_status !== row.candidate_status) {
+    if (!row.baseline_status) facts.push(`This check appears only in the candidate run (${row.candidate_status}).`)
+    else if (!row.candidate_status) facts.push(`This check appears only in the baseline run (${row.baseline_status}).`)
+    else facts.push(`The check changed from ${row.baseline_status} to ${row.candidate_status}.`)
+  }
+  return facts.join(' ')
+}
+
+function changedCheck(row: ComparedStep) {
+  const a = asLimit(row.baseline_limit), b = asLimit(row.candidate_limit)
+  return (a || b) && (row.baseline_status !== row.candidate_status || row.baseline !== row.candidate ||
+    a?.lower !== b?.lower || a?.upper !== b?.upper || a?.inclusive !== b?.inclusive)
+}
+
 export function History({rows, projectId, onOpen, showError, currentRun}: {
   rows: RunRow[]; projectId: string; onOpen: (id: string) => void
   showError: (error: unknown) => void; currentRun: Run | null
@@ -130,12 +172,17 @@ export function History({rows, projectId, onOpen, showError, currentRun}: {
     return () => {stale = true}
   }, [projectId, showError])
   const [result, setResult] = useState<Comparison>()
+  const comparisonRequest = useRef(0)
   const completed = rows.filter(row => row.verdict)
+  const checks = result?.steps.filter(changedCheck) ?? []
   const requestComparison = (older: string, newer: string) => {
     setBaseline(older)
     setCandidate(newer)
     setResult(undefined)
-    void api<Comparison>('/runs/compare', {baseline_id: older, candidate_id: newer}).then(setResult).catch(showError)
+    const ticket = ++comparisonRequest.current
+    void api<Comparison>('/runs/compare', {baseline_id: older, candidate_id: newer}).then(value => {
+      if (comparisonRequest.current === ticket) setResult(value)
+    }).catch(error => { if (comparisonRequest.current === ticket) showError(error) })
   }
   const comparisonOptions = completed.map(row =>
     <option key={row.id} value={row.id}>{row.verdict} · {new Date(row.created_at).toLocaleString()} · {row.id.slice(0, 6)}</option>)
@@ -154,9 +201,9 @@ export function History({rows, projectId, onOpen, showError, currentRun}: {
       <hr /><div className="inline comparison-heading"><h2>Compare runs</h2>
         {completed.length >= 2 && <button onClick={() => requestComparison(completed[1].id, completed[0].id)}>Compare last two runs</button>}
       </div><div className="split">
-        <Field label="Baseline run"><select value={baseline} onChange={event => {setBaseline(event.target.value); setResult(undefined)}}>
+        <Field label="Baseline run"><select value={baseline} onChange={event => {comparisonRequest.current++; setBaseline(event.target.value); setResult(undefined)}}>
           <option value="">Select baseline</option>{comparisonOptions}</select></Field>
-        <Field label="Candidate run"><select value={candidate} onChange={event => {setCandidate(event.target.value); setResult(undefined)}}>
+        <Field label="Candidate run"><select value={candidate} onChange={event => {comparisonRequest.current++; setCandidate(event.target.value); setResult(undefined)}}>
           <option value="">Select candidate</option>{comparisonOptions}</select></Field>
       </div>
       <button disabled={!baseline || !candidate || baseline === candidate}
@@ -164,17 +211,24 @@ export function History({rows, projectId, onOpen, showError, currentRun}: {
       {result && <div className="comparison">
         <h3>{result.comparable ? 'Comparable runs' : 'Different measurement context'}</h3>
         <p className="inline"><VerdictBadge value={result.baseline_verdict} /> → <VerdictBadge value={result.candidate_verdict} /></p>
+        {!result.comparable && <p>The measurement context changed. Review the differences before comparing readings.</p>}
+        {result.comparable && (checks.length ? checks.map(row => <p key={row.step_id}>
+          <strong>{row.step_id}</strong> · {checkSummary(row)}
+        </p>) : <p>{result.baseline_verdict === result.candidate_verdict
+          ? 'The run verdict stayed the same. No changes to recorded limit checks were found.'
+          : 'The run verdict changed. See step outcomes in Technical details.'}</p>)}
+        <details><summary>Technical details</summary>
         {result.changes.map(change => <p className="small" key={change.field}>
           <strong>{change.field}</strong> <span className="mono">{text(change.baseline)} → {text(change.candidate)}</span>
         </p>)}
         <div className="table-wrap"><table><thead><tr><th>Step</th><th>Baseline</th><th>Candidate</th><th>Delta</th><th>Limits</th></tr></thead>
-        <tbody>{result.steps.map(row => <tr key={row.step_id}>
+        <tbody>{[...result.steps].sort((a, b) => Number(!!changedCheck(b)) - Number(!!changedCheck(a))).map(row => <tr key={row.step_id}>
           <th>{row.step_id}</th><td>{text(row.baseline)} {row.unit}<br />{row.baseline_status}</td>
           <td>{text(row.candidate)} {row.unit}<br />{row.candidate_status}</td>
           <td>{text(row.absolute_delta)}{row.relative_delta !== null &&
             ` (${text(row.relative_delta * 100)}%)`}</td>
           <td>{text(row.baseline_limit)} → {text(row.candidate_limit)}</td>
-        </tr>)}</tbody></table></div>
+        </tr>)}</tbody></table></div></details>
       </div>}
       <details><summary>Approve a project baseline</summary>
         <Field label="Approval note"><input value={note} onChange={event => setNote(event.target.value)} placeholder="Reason for choosing this run" /></Field>

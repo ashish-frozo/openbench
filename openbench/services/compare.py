@@ -9,7 +9,7 @@ def measurement_definition(run):
             "id": step["id"],
             "type": step["type"],
             "resource": step.get("resource"),
-            "args": step["args"],
+            "args": {key: value for key, value in step["args"].items() if key != "source_name"},
             "when": step.get("when"),
         }
         for step in run["workflow"]["steps"]

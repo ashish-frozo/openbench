@@ -300,6 +300,20 @@
     "CsvArgs": {
       "additionalProperties": false,
       "properties": {
+        "source_name": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Name"
+        },
         "file": {
           "maxLength": 240,
           "minLength": 1,

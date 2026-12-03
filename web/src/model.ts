@@ -26,7 +26,7 @@ export const statisticSettings: Partial<Record<Operation, Record<string, [string
 }
 export type Args = {
   measure: { quantity: Quantity; count: number; interval_ms: number; until?: {lower: number; upper: number} }
-  import_csv: { file: string; column: string; unit: Unit }
+  import_csv: { source_name?: string; file: string; column: string; unit: Unit }
   aggregate: { operation: Operation; input: Ref } & Partial<Record<
     'index' | 'window' | 'interval_s' | 'time_constant_s' | 'setpoint' | 'kp' | 'ki' | 'kd' |
     'error_span' | 'output_span' | 'a11' | 'a12' | 'a21' | 'a22' | 'component', number>>

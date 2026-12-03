@@ -1,12 +1,16 @@
 import copy
+import io
 import threading
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 from openbench.adapters import DATA, SimulatedMeter, template
 from openbench.engine import execute, snapshot
-from openbench.services.reports import csv_cell, generate
+from openbench.services.compare import compare
+from openbench.services.reports import csv_cell, generate, html_report, word_report
 from openbench.validation import validate
 
 
@@ -83,6 +87,14 @@ def test_csv_sources_are_recorded_as_supplied_data(tmp_path):
     run = evaluate(raw, tmp_path, clock=Clock())
     assert not any(row["synthetic"] for row in run["samples"])
     assert {row["fixture_hash"] for row in run["samples"]} == {run["csv_hashes"]["readings"]}
+    assert "CSV replay · temperature.csv · temperature · 3 readings" in html_report(run)
+    raw["steps"][0]["args"]["source_name"] = "bench & chamber.csv"
+    named = evaluate(raw, tmp_path, clock=Clock())
+    assert compare(run, named)["comparable"]
+    assert "CSV replay · bench &amp; chamber.csv · temperature · 3 readings" in html_report(named)
+    with ZipFile(io.BytesIO(word_report(named))) as archive:
+        paragraphs = ET.fromstring(archive.read("word/document.xml")).itertext()
+        assert "CSV replay · bench & chamber.csv · temperature · 3 readings" in paragraphs
     file.write_text("temperature\n20\nNaN\n", encoding="utf-8")
     broken = evaluate(raw, tmp_path)
     assert broken["reason_code"] == "BAD_SAMPLE" and len(broken["samples"]) == 1
