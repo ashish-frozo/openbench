@@ -2,7 +2,7 @@
 
 From bench to build pipeline. Author an electronics measurement in a visual workspace, run it locally with deterministic synthetic data, and repeat it in CI from the same workflow YAML.
 
-![OpenBench showing a passing simulated Voltage stability run with five readings](docs/evidence/workbench-1280x800.png)
+[![Animated OpenBench demo showing a simulated voltage test pass, then fail after the lower limit changes](docs/evidence/demo-preview.gif)](docs/evidence/demo.mp4)
 
 [Watch the recorded demo](docs/evidence/demo.mp4) to see a passing run, a limit change, and the resulting failure.
 
