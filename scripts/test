@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/.."
+uv sync --locked --all-extras
+uv run ruff check openbench tests scripts
+uv run ruff format --check openbench tests scripts
+uv run --extra ai python -m pytest --cov=openbench.engine --cov=openbench.validation --cov-branch
+npm ci
+npm run build
+npx playwright install chromium
+npm test

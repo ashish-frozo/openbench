@@ -1,0 +1,6 @@
+OpenBench
+Copyright 2026 Frozo Software
+
+OpenBench is distributed under the Apache License, Version 2.0.
+The bundled browser code includes React and React DOM under the MIT license.
+See THIRD_PARTY_NOTICES.md for the bundled license text and dependency inventory.

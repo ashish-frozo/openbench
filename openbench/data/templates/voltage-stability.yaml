@@ -1,0 +1,26 @@
+schema_version: '1.0'
+id: voltage-stability
+name: Voltage stability
+description: Check the mean of five synthetic DC voltage readings against a voltage range.
+mode: simulation
+resources:
+  meter: {adapter: simulated-meter, fixture: voltage-normal-v1}
+parameters:
+  min_v: {type: number, unit: V, default: 3.20}
+  max_v: {type: number, unit: V, default: 3.40}
+steps:
+  - id: readings
+    type: measure
+    resource: meter
+    args: {quantity: voltage_dc, count: 5, interval_ms: 100}
+  - id: mean
+    type: aggregate
+    args: {operation: mean, input: {ref: readings.samples}}
+  - id: limits
+    type: assert_range
+    args: {input: {ref: mean.value}, lower: {param: min_v}, upper: {param: max_v}, inclusive: true}
+  - id: note
+    type: note
+    args: {text: Illustrative lab measurement only}
+  - id: evidence
+    type: report

@@ -1,0 +1,14 @@
+schema_version: '1.0'
+id: temperature-csv
+name: Temperature CSV analysis
+description: Analyze a project-local sample of synthetic indoor temperatures.
+steps:
+  - id: readings
+    type: import_csv
+    args: {file: temperature.csv, column: temperature, unit: degC}
+  - id: mean
+    type: aggregate
+    args: {operation: mean, input: {ref: readings.samples}}
+  - id: limits
+    type: assert_range
+    args: {input: {ref: mean.value}, lower: {value: 18, unit: degC}, upper: {value: 26, unit: degC}}

@@ -1,0 +1,15 @@
+{
+  "id": "resistance-v1",
+  "mode": "simulation",
+  "type": "sequence",
+  "seed": 42,
+  "unit": "ohm",
+  "values": [
+    100.3,
+    99.9,
+    100.1,
+    99.7,
+    100.0
+  ],
+  "delay_ms": 0
+}

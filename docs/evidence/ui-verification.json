@@ -1,0 +1,65 @@
+{
+  "contract": "docs/architecture.md, Run-first workspace, and PRD section 3",
+  "targetViewports": [
+    "1280x800",
+    "1024x768",
+    "768x1024",
+    "390x844"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "The desktop Run view had zero axe WCAG 2.0/2.1 A or AA violations. The suite verified the keyboard skip link, editor keyboard reorder, labeled limits, and verdict text in the accessibility tree."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Rendered desktop, compact desktop, tablet, and phone. The phone flow changed limits and reran. A long title still fit without horizontal overflow."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "The browser suite delayed templates and observed the workspace loading status."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "The welcome screen offers a runnable example. A blank imported workflow showed the first-step action."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Malformed YAML and a backward step reference showed an actionable alert. A changed acceptance limit produced an explicit FAIL."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "A mid-run page reload restored live samples. Stop retained the plot and the CANCELED label."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "The simulator produced PASS and the browser opened the downloaded standalone HTML report."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "The Resources view explained live adapter availability and the integration suite verified the explicit DEVICE_UNAVAILABLE API response."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1280x800",
+      "artifact": "workbench-1280x800.png",
+      "observation": "Run-first desktop PASS with average, saved limits, chart, and direct report download."
+    },
+    {
+      "viewport": "1024x768",
+      "artifact": "workbench-1024x768.png",
+      "observation": "Compact layout after cancellation with partial readings retained."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "workbench-768x1024.png",
+      "observation": "Dark tablet layout after PASS, including the plot and evidence links."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "workbench-390x844.png",
+      "observation": "Phone after changing the lower limit, with a visible FAIL reason and a link to the limit fields."
+    }
+  ]
+}

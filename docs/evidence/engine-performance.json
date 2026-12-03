@@ -1,0 +1,9 @@
+{
+  "system": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.14",
+  "steps": 100,
+  "samples": 10000,
+  "run_seconds": 7.544,
+  "report_seconds": 0.211,
+  "workspace_bytes": 37164811
+}

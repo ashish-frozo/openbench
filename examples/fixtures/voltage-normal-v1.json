@@ -1,0 +1,15 @@
+{
+  "id": "voltage-normal-v1",
+  "mode": "simulation",
+  "type": "sequence",
+  "seed": 42,
+  "unit": "V",
+  "values": [
+    3.29,
+    3.31,
+    3.3,
+    3.28,
+    3.32
+  ],
+  "delay_ms": 0
+}

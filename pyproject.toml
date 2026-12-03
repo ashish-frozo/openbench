@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openbench"
+version = "0.2.0"
+description = "Local-first simulator-backed measurement workbench"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+    "fastapi==0.165.0",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.4",
+    "typer==0.29.3",
+    "uvicorn==0.55.0",
+]
+
+[project.optional-dependencies]
+operator-build = ["pyinstaller==6.22.3"]
+bench = ["pyvisa-py==0.8.1", "pyvisa==1.16.2"]
+ai = ["openai==3.62.2"]
+tdms = [
+    "nptdms>=1.14.0",
+]
+
+[project.scripts]
+openbench = "openbench.cli:app"
+
+[dependency-groups]
+dev = ["httpx==0.29.0", "pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6"]
+
+[tool.hatch.build]
+artifacts = ["openbench/static"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["openbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

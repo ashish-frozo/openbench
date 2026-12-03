@@ -1,0 +1,17 @@
+schema_version: '1.0'
+id: repeated-resistance
+name: Repeated resistance
+description: Measure and summarize a simulated nominal 100 ohm resistor.
+resources:
+  meter: {adapter: simulated-meter, fixture: resistance-v1}
+steps:
+  - id: readings
+    type: measure
+    resource: meter
+    args: {quantity: resistance, count: 5, interval_ms: 100}
+  - id: mean
+    type: aggregate
+    args: {operation: mean, input: {ref: readings.samples}}
+  - id: limits
+    type: assert_range
+    args: {input: {ref: mean.value}, lower: {value: 98, unit: ohm}, upper: {value: 102, unit: ohm}}

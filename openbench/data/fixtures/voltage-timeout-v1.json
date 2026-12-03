@@ -1,0 +1,10 @@
+{
+  "id": "voltage-timeout-v1",
+  "mode": "simulation",
+  "type": "sequence",
+  "seed": 42,
+  "unit": "V",
+  "values": [],
+  "delay_ms": 0,
+  "error": "READ_TIMEOUT"
+}

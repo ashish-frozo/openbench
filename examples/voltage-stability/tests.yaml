@@ -1,0 +1,15 @@
+cases:
+  nominal:
+    verdict: PASS
+    steps:
+      mean: {status: PASS, value: 3.30, abs_tol: 0.000001}
+  low-voltage:
+    fixtures: {meter: voltage-low-v1}
+    verdict: FAIL
+    steps:
+      limits: {status: FAIL}
+  unavailable:
+    fixtures: {meter: voltage-timeout-v1}
+    verdict: ERROR
+    steps:
+      readings: {status: ERROR}

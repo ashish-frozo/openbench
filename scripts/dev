@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/.."
+uv sync --locked
+npm ci
+npm run build
+exec uv run openbench serve --workspace "${1:-./demo}"

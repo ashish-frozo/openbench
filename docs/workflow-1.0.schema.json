@@ -1,0 +1,1331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Aggregate": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "aggregate",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "discriminator": {
+            "mapping": {
+              "fft_peak_amplitude": "#/$defs/AggregateArgs",
+              "first_order_lowpass": "#/$defs/LowPassArgs",
+              "fit_intercept": "#/$defs/AggregateArgs",
+              "fuzzy": "#/$defs/FuzzyArgs",
+              "interpolate": "#/$defs/InterpolateArgs",
+              "max": "#/$defs/AggregateArgs",
+              "mean": "#/$defs/AggregateArgs",
+              "median": "#/$defs/AggregateArgs",
+              "min": "#/$defs/AggregateArgs",
+              "moving_average": "#/$defs/MovingAverageArgs",
+              "pid": "#/$defs/PidArgs",
+              "rms": "#/$defs/AggregateArgs",
+              "solve_2x2": "#/$defs/LinearSystemArgs",
+              "stddev": "#/$defs/AggregateArgs"
+            },
+            "propertyName": "operation"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AggregateArgs"
+            },
+            {
+              "$ref": "#/$defs/InterpolateArgs"
+            },
+            {
+              "$ref": "#/$defs/MovingAverageArgs"
+            },
+            {
+              "$ref": "#/$defs/LowPassArgs"
+            },
+            {
+              "$ref": "#/$defs/PidArgs"
+            },
+            {
+              "$ref": "#/$defs/FuzzyArgs"
+            },
+            {
+              "$ref": "#/$defs/LinearSystemArgs"
+            }
+          ],
+          "title": "Args"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "Aggregate",
+      "type": "object"
+    },
+    "AggregateArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "mean",
+            "min",
+            "max",
+            "median",
+            "stddev",
+            "rms",
+            "fft_peak_amplitude",
+            "fit_intercept"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        }
+      },
+      "required": [
+        "operation",
+        "input"
+      ],
+      "title": "AggregateArgs",
+      "type": "object"
+    },
+    "Annotate": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "annotate",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/AnnotateArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "Annotate",
+      "type": "object"
+    },
+    "AnnotateArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Reference"
+        },
+        "label": {
+          "maxLength": 2000,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "label"
+      ],
+      "title": "AnnotateArgs",
+      "type": "object"
+    },
+    "AssertRange": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "assert_range",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/RangeArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "AssertRange",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Check",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check",
+        "status"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "CsvArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "column": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "V",
+            "A",
+            "ohm",
+            "degC",
+            "Hz",
+            "ms",
+            "dimensionless"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "column",
+        "unit"
+      ],
+      "title": "CsvArgs",
+      "type": "object"
+    },
+    "FuzzyArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "fuzzy",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "setpoint": {
+          "title": "Setpoint",
+          "type": "number"
+        },
+        "error_span": {
+          "exclusiveMinimum": 0,
+          "title": "Error Span",
+          "type": "number"
+        },
+        "output_span": {
+          "exclusiveMinimum": 0,
+          "title": "Output Span",
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "setpoint",
+        "error_span",
+        "output_span"
+      ],
+      "title": "FuzzyArgs",
+      "type": "object"
+    },
+    "ImportCsv": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "import_csv",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/CsvArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "ImportCsv",
+      "type": "object"
+    },
+    "InterpolateArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "interpolate",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "index": {
+          "title": "Index",
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "index"
+      ],
+      "title": "InterpolateArgs",
+      "type": "object"
+    },
+    "LinearSystemArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "solve_2x2",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "a11": {
+          "title": "A11",
+          "type": "number"
+        },
+        "a12": {
+          "title": "A12",
+          "type": "number"
+        },
+        "a21": {
+          "title": "A21",
+          "type": "number"
+        },
+        "a22": {
+          "title": "A22",
+          "type": "number"
+        },
+        "component": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Component",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "a11",
+        "a12",
+        "a21",
+        "a22",
+        "component"
+      ],
+      "title": "LinearSystemArgs",
+      "type": "object"
+    },
+    "LiteralValue": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "V",
+            "A",
+            "ohm",
+            "degC",
+            "Hz",
+            "ms",
+            "dimensionless"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "LiteralValue",
+      "type": "object"
+    },
+    "LowPassArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "first_order_lowpass",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "interval_s": {
+          "exclusiveMinimum": 0,
+          "title": "Interval S",
+          "type": "number"
+        },
+        "time_constant_s": {
+          "exclusiveMinimum": 0,
+          "title": "Time Constant S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "interval_s",
+        "time_constant_s"
+      ],
+      "title": "LowPassArgs",
+      "type": "object"
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "measure",
+          "title": "Type",
+          "type": "string"
+        },
+        "resource": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Resource",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/MeasureArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "resource",
+        "args"
+      ],
+      "title": "Measure",
+      "type": "object"
+    },
+    "MeasureArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "quantity": {
+          "enum": [
+            "voltage_dc",
+            "current_dc",
+            "resistance",
+            "temperature",
+            "frequency"
+          ],
+          "title": "Quantity",
+          "type": "string"
+        },
+        "count": {
+          "default": 1,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "interval_ms": {
+          "default": 0,
+          "maximum": 120000,
+          "minimum": 0,
+          "title": "Interval Ms",
+          "type": "integer"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StopRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "quantity"
+      ],
+      "title": "MeasureArgs",
+      "type": "object"
+    },
+    "MovingAverageArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "moving_average",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "window": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Window",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "window"
+      ],
+      "title": "MovingAverageArgs",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "note",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/NoteArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "NoteArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 2000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "NoteArgs",
+      "type": "object"
+    },
+    "Parameter": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "V",
+            "A",
+            "ohm",
+            "degC",
+            "Hz",
+            "ms",
+            "dimensionless"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "default": {
+          "type": "number",
+          "title": "Default"
+        }
+      },
+      "required": [
+        "type",
+        "unit",
+        "default"
+      ],
+      "title": "Parameter",
+      "type": "object"
+    },
+    "ParameterReference": {
+      "additionalProperties": false,
+      "properties": {
+        "param": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Param",
+          "type": "string"
+        }
+      },
+      "required": [
+        "param"
+      ],
+      "title": "ParameterReference",
+      "type": "object"
+    },
+    "PidArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "pid",
+          "title": "Operation",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "interval_s": {
+          "exclusiveMinimum": 0,
+          "title": "Interval S",
+          "type": "number"
+        },
+        "setpoint": {
+          "title": "Setpoint",
+          "type": "number"
+        },
+        "kp": {
+          "title": "Kp",
+          "type": "number"
+        },
+        "ki": {
+          "title": "Ki",
+          "type": "number"
+        },
+        "kd": {
+          "title": "Kd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation",
+        "input",
+        "interval_s",
+        "setpoint",
+        "kp",
+        "ki",
+        "kd"
+      ],
+      "title": "PidArgs",
+      "type": "object"
+    },
+    "RangeArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "lower": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterReference"
+            },
+            {
+              "$ref": "#/$defs/LiteralValue"
+            }
+          ],
+          "title": "Lower"
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterReference"
+            },
+            {
+              "$ref": "#/$defs/LiteralValue"
+            }
+          ],
+          "title": "Upper"
+        },
+        "inclusive": {
+          "default": true,
+          "title": "Inclusive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "input",
+        "lower",
+        "upper"
+      ],
+      "title": "RangeArgs",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}\\.[a-z_]+$",
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "Reference",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "report",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/ReportArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "ReportArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "title": "ReportArgs",
+      "type": "object"
+    },
+    "Resource": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "const": "simulated-meter",
+          "title": "Adapter",
+          "type": "string"
+        },
+        "fixture": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Fixture",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adapter",
+        "fixture"
+      ],
+      "title": "Resource",
+      "type": "object"
+    },
+    "ScaleOffset": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "scale_offset",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/ScaleOffsetArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "ScaleOffset",
+      "type": "object"
+    },
+    "ScaleOffsetArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "scale": {
+          "title": "Scale",
+          "type": "number"
+        },
+        "offset": {
+          "$ref": "#/$defs/LiteralValue"
+        }
+      },
+      "required": [
+        "input",
+        "scale",
+        "offset"
+      ],
+      "title": "ScaleOffsetArgs",
+      "type": "object"
+    },
+    "StopRange": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "title": "Upper",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "title": "StopRange",
+      "type": "object"
+    },
+    "Wait": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "timeout_ms": {
+          "default": 2000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "type": {
+          "const": "wait",
+          "title": "Type",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/WaitArgs"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "args"
+      ],
+      "title": "Wait",
+      "type": "object"
+    },
+    "WaitArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_ms": {
+          "maximum": 120000,
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "duration_ms"
+      ],
+      "title": "WaitArgs",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Description",
+      "type": "string"
+    },
+    "mode": {
+      "const": "simulation",
+      "default": "simulation",
+      "title": "Mode",
+      "type": "string"
+    },
+    "resources": {
+      "maxProperties": 100,
+      "patternProperties": {
+        "^[a-z][a-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Resource"
+        }
+      },
+      "title": "Resources",
+      "type": "object"
+    },
+    "parameters": {
+      "maxProperties": 100,
+      "patternProperties": {
+        "^[a-z][a-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Parameter"
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "steps": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "aggregate": "#/$defs/Aggregate",
+            "annotate": "#/$defs/Annotate",
+            "assert_range": "#/$defs/AssertRange",
+            "import_csv": "#/$defs/ImportCsv",
+            "measure": "#/$defs/Measure",
+            "note": "#/$defs/Note",
+            "report": "#/$defs/Report",
+            "scale_offset": "#/$defs/ScaleOffset",
+            "wait": "#/$defs/Wait"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Measure"
+          },
+          {
+            "$ref": "#/$defs/ImportCsv"
+          },
+          {
+            "$ref": "#/$defs/Aggregate"
+          },
+          {
+            "$ref": "#/$defs/ScaleOffset"
+          },
+          {
+            "$ref": "#/$defs/AssertRange"
+          },
+          {
+            "$ref": "#/$defs/Wait"
+          },
+          {
+            "$ref": "#/$defs/Note"
+          },
+          {
+            "$ref": "#/$defs/Annotate"
+          },
+          {
+            "$ref": "#/$defs/Report"
+          }
+        ]
+      },
+      "maxItems": 100,
+      "title": "Steps",
+      "type": "array"
+    },
+    "metadata": {
+      "maxProperties": 100,
+      "patternProperties": {
+        "^[a-z][a-z0-9_-]{0,63}$": {
+          "maxLength": 2000,
+          "type": "string"
+        }
+      },
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name"
+  ],
+  "title": "Workflow",
+  "type": "object"
+}

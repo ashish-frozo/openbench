@@ -1,0 +1,12 @@
+{
+  "id": "voltage-bad-v1",
+  "mode": "simulation",
+  "type": "sequence",
+  "seed": 42,
+  "unit": "V",
+  "values": [
+    3.3,
+    "invalid"
+  ],
+  "delay_ms": 0
+}

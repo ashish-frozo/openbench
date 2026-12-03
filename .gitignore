@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+openbench/static/
+.openbench/
+test-results/
+playwright-report/
+.DS_Store
+
+.claude-flow/
+.swarm/
+.gstack/
+
+# Local configuration and generated measurement data
+.claude/
+.env
+.env.*
+!.env.example
+/artifacts/
+/demo-cli/
+/batch-results/
+/smoke-artifacts/
