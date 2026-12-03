@@ -318,3 +318,17 @@ def import_tdms_file(source: Path, group: str, channel: str, destination: Path):
     except (OSError, ValueError) as exc:
         diagnostic(exc, False)
     typer.echo(destination)
+
+
+@app.command("mcp")
+def mcp_server(
+    workspace: Annotated[Path | None, typer.Option(exists=True, file_okay=False, resolve_path=True)] = None,
+):
+    """Serve OpenBench simulation tools over MCP stdio. Defaults to the bundled example data."""
+    try:
+        from openbench.mcp_server import create_server
+    except ModuleNotFoundError as exc:
+        if exc.name != "mcp":
+            raise
+        diagnostic(ValueError("Install the MCP extra with uv sync --extra mcp."), False)
+    create_server(workspace or DATA).run(transport="stdio")

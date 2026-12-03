@@ -32,6 +32,23 @@ uv run openbench demo --out ./demo-cli
 
 Run output includes HTML and Word reports, JSON, CSV, JUnit, and a SHA-256 file manifest. Use a fresh output directory for each execution. [Other templates](examples/) cover synthetic resistance and temperature CSV analysis.
 
+## Connect an MCP client
+
+Add OpenBench as a local stdio server in your MCP client. Replace the directory with the absolute path to your checkout. The client launches the server on demand.
+
+```json
+{
+  "mcpServers": {
+    "openbench": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/openbench", "run", "--locked", "--extra", "mcp", "openbench", "mcp"]
+    }
+  }
+}
+```
+
+Try asking your client to list the templates, fetch and validate `voltage-stability`, run it, then repeat with `min_v` set to 3.35. The tools are `list_templates`, `get_template`, `validate_workflow`, and `run_simulation`. Each run returns its verdict, applied parameters, workflow hash and step results. Results stay in the client session. CSV inputs default to the bundled example directory. To read your own CSV measurements, append `"--workspace", "/absolute/path/to/measurement-folder"` to the arguments. The client can read measurement data from that directory through workflows.
+
 ## Workflow tools
 
 Use **Edit workflow** to add conditional paths, repeat blocks or debug a simulation one block at a time. The Run view offers a customizable operator panel with filters, spectra, gauges and fitted trends. Procedures can be shared as files. The CLI can run independent simulation workflows in parallel and build a standalone operator executable. [Workflow reference](docs/workflows.md) · [Operator quickstart](docs/quickstart.md) · [Batch execution](docs/runs-and-ci.md)

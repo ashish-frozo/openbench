@@ -24,6 +24,9 @@ ai = ["openai==3.62.2"]
 tdms = [
     "nptdms>=1.14.0",
 ]
+mcp = [
+    "mcp==1.30.0",
+]
 
 [project.scripts]
 openbench = "openbench.cli:app"
